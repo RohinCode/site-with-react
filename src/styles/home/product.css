@@ -236,8 +236,147 @@ a:has(.extend-btn) {
   margin: auto;
 }
 
-.owl-stage-outer {
-  direction: ltr;
+.dragble-list {
+  position: relative;
+}
+
+.product-carousel {
+  direction: rtl;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scroll-padding-inline: 8px;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  padding: 0 8px 8px;
+}
+
+.product-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.product-carousel:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.product-carousel-item {
+  flex: 0 0 calc(100% - 40px);
+  box-sizing: border-box;
+  padding-inline: 8px;
+  scroll-snap-align: start;
+}
+
+.product-carousel .shopping-card {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 24px auto 32px;
+}
+
+.product-carousel img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.carousel-button {
+  position: absolute;
+  top: 52%;
+  z-index: 5;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 8px 22px rgba(36, 37, 39, 0.28);
+}
+
+.carousel-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.carousel-button-prev {
+  right: 12px;
+}
+
+.carousel-button-next {
+  left: 12px;
+}
+
+.carousel-dots {
+  direction: rtl;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: -8px auto 30px;
+  padding-inline: 16px;
+}
+
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.25);
+  cursor: pointer;
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.carousel-dot.active {
+  width: 26px;
+  background: #111;
+}
+
+.carousel-dot:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .product-carousel-item {
+    flex-basis: calc(50% - 24px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-carousel-item {
+    flex-basis: calc(33.333% - 20px);
+  }
+}
+
+@media (min-width: 1200px) {
+  .product-carousel-item {
+    flex-basis: calc(25% - 16px);
+  }
+}
+
+@media (max-width: 767px) {
+  .carousel-button {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-carousel {
+    scroll-behavior: auto;
+  }
+
+  .carousel-dot {
+    transition: none;
+  }
 }
 
 .dragble-list h3 {

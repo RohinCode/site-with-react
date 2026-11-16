@@ -24,14 +24,15 @@ function App() {
   );
   const [isReady, setIsReady] = useState(false);
 
+  const [data, setData] = useState({});
+
   useEffect(() => {
     async function getReady() {
       try {
-        const response = await axios.get(
-          `${config.urlOfBackend}/api/color/get-color`,
-        );
+        const response = await axios.get(`${config.urlOfBackend}/api/home`);
 
-        const theme = response.data.data.name;
+        setData(response.data);
+        const theme = response.data.data.color;
 
         setColors(theme);
         localStorage.setItem("theme", theme);
@@ -45,7 +46,8 @@ function App() {
     getReady();
   }, []);
 
-  
+  console.log(data);
+
   return (
     <BrowserRouter>
       <SetTheme color={colors} />
@@ -57,7 +59,6 @@ function App() {
           <Route path="/question" element={<Question />} />
           <Route path="/product/:id" element={<Product />} />
           <Route path="/logout" element={<Logout />} />
-
           <Route
             path="/user"
             element={
@@ -66,7 +67,6 @@ function App() {
               </Protect>
             }
           />
-
           <Route
             path="/shoopingBox"
             element={
@@ -75,7 +75,6 @@ function App() {
               </Protect>
             }
           />
-
           <Route
             path="/admin"
             element={
@@ -84,8 +83,7 @@ function App() {
               </ProtectByNotFound>
             }
           />
-
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home setColors={setColors} />} />{" "}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

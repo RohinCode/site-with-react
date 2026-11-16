@@ -1,24 +1,7 @@
-import axios from "axios";
 import ShoppingCard from "./shoppingCard";
-import { useState, useEffect } from "react";
 import LoadingProducts from "../../loading/loadingProducts";
-import { config } from "../../../../config";
-function OfferProduct() {
-  const [suggestProduct, setSuggestProduct] = useState([]);
-  const [isLoading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function getProduct() {
-      const response = await axios.get(
-        `${config.urlOfBackend}/api/product/OfferProducts`,
-      );
-
-      setSuggestProduct(response.data.data);
-      setLoading(false);
-    }
-
-    getProduct();
-  }, []);
+function OfferProduct({suggestProduct, isLoading}) {
+  console.log(suggestProduct);
 
   return (
     <>

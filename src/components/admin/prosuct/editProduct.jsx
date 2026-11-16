@@ -18,6 +18,7 @@ function EditProduct({ token }) {
       setProduct(response.data.data);
     } catch (error) {
       console.log(error);
+      console.log(error.response.data.data);
       setEmpty(true);
     }
   }

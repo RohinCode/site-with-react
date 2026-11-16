@@ -156,7 +156,7 @@ function ShowProduct({ getReady, token, product, isEmpty }) {
       setDisplay("none");
       getReady();
     } catch (error) {
-      console.log(error.response.data.message);
+      console.log(error.response.data.data);
 
       console.log(error);
     }

@@ -1,116 +1,164 @@
-import axios from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ShoppingCard from "./shoppingCard";
 import "../../../styles/home/product.css";
-import "../../../styles/home/owl.carousel.min.css";
-import "../../../styles/home/owl.theme.default.min.css";
 import LoadingProducts from "../../loading/loadingProducts";
-import { config } from "../../../../config";
+import Reveal from "../../reveal.jsx";
 
-function ProductByCategory() {
-  const [products, setProducts] = useState({});
-  const [isLoading, setLoading] = useState(true);
+const categoryTitles = {
+  handsfree: "دسته‌بندی هندزفری",
+  laptop: "دسته‌بندی لپ‌تاپ",
+  headset: "دسته‌بندی هدست",
+  airpod: "دسته‌بندی ایرپاد",
+  mobile: "دسته‌بندی موبایل",
+};
+
+function CategorySection({ category, products }) {
+  const carouselRef = useRef(null);
+  const itemRefs = useRef([]);
+
+  const [itemsPerPage, setItemsPerPage] = useState(1);
+  const [pageCount, setPageCount] = useState(1);
+  const [activePage, setActivePage] = useState(0);
+
+  const updatePageCount = useCallback(() => {
+    const perPage =
+      window.innerWidth >= 1200
+        ? 4
+        : window.innerWidth >= 1024
+          ? 3
+          : window.innerWidth >= 768
+            ? 2
+            : 1;
+
+    const pages = Math.max(1, Math.ceil(products.length / perPage));
+
+    setItemsPerPage(perPage);
+    setPageCount(pages);
+    setActivePage((previousPage) => Math.min(previousPage, pages - 1));
+  }, [products.length]);
 
   useEffect(() => {
-    async function getProducts(category, title) {
-      const response = await axios.get(
-        `${config.urlOfBackend}/api/product/${category}`,
-      );
-
-      setProducts((previousProducts) => ({
-        ...previousProducts,
-        [category]: {
-          title,
-          info: response.data.data,
-        },
-      }));
-      setLoading(false);
-    }
-    getProducts("handsfree", "دستـه بـندی هنذفری");
-    getProducts("laptop", "دستـه بـندی لپ‌تاپ");
-    getProducts("headset", "دستـه بـندی هدست");
-    getProducts("airpod", "دستـه بـندی ایرپاد");
-    getProducts("mobile", "دستـه بـندی موبایل");
-  }, []);
-
-  useEffect(() => {
-    if (Object.keys(products).length === 0) return;
-
-    let cancelled = false;
-
-    async function initOwl() {
-      try {
-        const { default: $ } = await import("jquery");
-
-        window.$ = window.jQuery = $;
-
-        await import("owl.carousel");
-
-        if (cancelled) return;
-
-        $(".owl-carousel").each(function () {
-          const owl = $(this);
-
-          if (!owl.hasClass("owl-loaded")) {
-            owl.owlCarousel({
-              items: 1,
-              responsive: {
-                480: {
-                  items: 1,
-                },
-                768: {
-                  items: 2,
-                },
-                1024: {
-                  items: 3,
-                },
-                1200: {
-                  items: 4,
-                },
-              },
-            });
-          }
-        });
-      } catch (error) {
-        console.error("Owl Carousel Error:", error);
-      }
-    }
-
-    initOwl();
+    updatePageCount();
+    window.addEventListener("resize", updatePageCount);
 
     return () => {
-      cancelled = true;
+      window.removeEventListener("resize", updatePageCount);
     };
-  }, [products]);
+  }, [updatePageCount]);
+
+  function handleScroll() {
+    const carousel = carouselRef.current;
+    if (!carousel || pageCount <= 1) return;
+
+    const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+    if (maxScroll <= 0) return;
+
+    const progress = Math.min(1, Math.abs(carousel.scrollLeft) / maxScroll);
+
+    setActivePage(Math.round(progress * (pageCount - 1)));
+  }
+
+  function goToPage(page) {
+    const targetPage = Math.max(0, Math.min(page, pageCount - 1));
+    const targetIndex = Math.min(
+      targetPage * itemsPerPage,
+      products.length - 1,
+    );
+
+    itemRefs.current[targetIndex]?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "start",
+    });
+
+    setActivePage(targetPage);
+  }
 
   return (
-    <>{isLoading ? <LoadingProducts count={4} /> : <>{renderProducts()}</>}</>
-  );
+    <section className="dragble-list">
+      <h3 className="title" id={category}>
+        {categoryTitles[category] || category}
+      </h3>
 
-  function renderProducts() {
-    return Object.keys(products).map((category) => {
-      const element = products[category];
+      <div
+        className="product-carousel"
+        ref={carouselRef}
+        onScroll={handleScroll}
+        tabIndex={0}
+        aria-label={categoryTitles[category] || category}
+      >
+        {products.map((product, index) => (
+          <div
+            className="product-carousel-item"
+            key={product._id}
+            ref={(element) => {
+              itemRefs.current[index] = element;
+            }}
+          >
+            <ShoppingCard product={product} />
+          </div>
+        ))}
+      </div>
 
-      return (
-        <section className="dragble-list" key={category}>
-          <h3 className="title" id={category}>
-            {element.title}
-          </h3>
+      {pageCount > 1 && (
+        <>
+          <button
+            type="button"
+            className="carousel-button carousel-button-prev"
+            onClick={() => goToPage(activePage - 1)}
+            disabled={activePage === 0}
+            aria-label="محصولات قبلی"
+          >
+            ›
+          </button>
 
-          <div className="owl-carousel owl-product owl-theme">
-            {element.info.map((product) => (
-              <div className="item" key={product._id}>
-                <ShoppingCard
-                  product={product}
-                  api={`/api/product/${category}`}
-                />
-              </div>
+          <button
+            type="button"
+            className="carousel-button carousel-button-next"
+            onClick={() => goToPage(activePage + 1)}
+            disabled={activePage === pageCount - 1}
+            aria-label="محصولات بعدی"
+          >
+            ‹
+          </button>
+
+          <div className="carousel-dots" aria-label="صفحه‌های محصولات">
+            {Array.from({ length: pageCount }, (_, page) => (
+              <button
+                key={page}
+                type="button"
+                className={
+                  page === activePage ? "carousel-dot active" : "carousel-dot"
+                }
+                onClick={() => goToPage(page)}
+                aria-label={`رفتن به صفحه ${page + 1}`}
+                aria-current={page === activePage || undefined}
+              />
             ))}
           </div>
-        </section>
-      );
-    });
+        </>
+      )}
+    </section>
+  );
+}
+
+function ProductByCategory({ categories = {}, isLoading }) {
+  const categoryEntries = Object.entries(categories).filter(
+    ([, products]) => Array.isArray(products) && products.length > 0,
+  );
+
+  if (isLoading) {
+    return <LoadingProducts count={4} />;
   }
+  return (
+    <>
+      {categoryEntries.map(([category, products]) => (
+        <Reveal key={category}>
+          <CategorySection category={category} products={products} />
+        </Reveal>
+      ))}
+    </>
+  );
 }
 
 export default ProductByCategory;
